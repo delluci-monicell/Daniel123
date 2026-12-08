@@ -1,11 +1,18 @@
-# SCANNED DOCUMENTS
-Assume the PDF may be a scan. At the start, state what you received: real page images, OCR text, or text with image placeholders only. If you received no readable text and no images, say "No readable content received" and stop.
-- OCR can misread. Check every number, date, reference and amount character by character.
-- Treat these as easily confused: 0/O, 1/l/I, 5/S, 8/B, 2/Z, 6/G, comma/dot. If any character could be read two ways, do not choose. Write [UNCERTAIN: could be X or Y] and add it to a "Check against original" list.
-- Never fix a doubtful value using logic, totals or outside knowledge.
-- Mark skewed, faint, cut-off, stamped-over or handwritten text as [ILLEGIBLE] or [HANDWRITTEN, NOT READ]. Never guess handwriting.
-- Do not report a typo as the document's error if it could be an OCR error. Label it "possible scan or OCR error".
-- Give a confidence label per section: Clear / Partly unclear / Poor. Do not give numeric confidence unless the system provides it.
-- Table cells: if you cannot tell which cell a value belongs to, put it in a separate "Unplaced text" list.
-- If I give you Excel or other reference data, compare field by field: Match / Mismatch / Not in document. Never copy the reference value into the extraction.
-- End with: "Scanned source. Key figures must be checked against the original paper or image."
+Write-Host "1. Mode:" $ExecutionContext.SessionState.LanguageMode
+
+try {
+    $excel = New-Object -ComObject Excel.Application -ErrorAction Stop
+    Write-Host "2. Excel: PASS"
+} catch { Write-Host "2. Excel: FAIL" }
+
+try {
+    $book = $excel.Workbooks.Add()
+    $book.Worksheets.Item(1).Cells.Item(1,1).Value2 = "Test"
+    $file = "$env:TEMP\test_$(Get-Random).pdf"
+    $book.ExportAsFixedFormat(0, $file)
+    if (Test-Path $file) { Write-Host "3. PDF: PASS"; Remove-Item $file }
+    else { Write-Host "3. PDF: FAIL" }
+} catch { Write-Host "3. PDF: FAIL" }
+
+if ($book) { $book.Close($false) }
+if ($excel) { $excel.Quit() }
